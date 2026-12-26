@@ -3,9 +3,11 @@
 export const UNAFFECTED_COLOR = '#d6d8de'
 export const TEXTURE_SIZE = 256
 
-// Soft pastels spread around the colour wheel with the golden angle, so neighbours differ clearly.
+// Soft pastels with hues spaced evenly around the colour wheel, so every pair stays distinguishable.
 export function pastelColors(ids) {
-  return Object.fromEntries(ids.map((id, i) => [id, `hsl(${(200 + i * 137.508) % 360}, 65%, 80%)`]))
+  return Object.fromEntries(
+    ids.map((id, i) => [id, `hsl(${Math.round(210 + (i * 360) / ids.length) % 360}, 62%, ${i % 2 ? 84 : 78}%)`]),
+  )
 }
 
 // Pattern follows the face the sticker originally faced: U/D solid, L/R stripes, F/B dots.
@@ -40,11 +42,11 @@ function drawDots(ctx, size) {
 }
 
 function drawLabel(ctx, size, label, color) {
-  ctx.font = '600 46px system-ui, "Segoe UI", Roboto, sans-serif'
+  ctx.font = '600 54px system-ui, "Segoe UI", Roboto, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  const width = ctx.measureText(label).width + 28
-  const height = 66
+  const width = Math.min(size - 16, ctx.measureText(label).width + 28)
+  const height = 74
   // An untextured patch in the sticker's own colour keeps the label readable on top of patterns.
   ctx.fillStyle = color
   ctx.beginPath()

@@ -114,19 +114,40 @@ export function permutationCycles(cube) {
 
 const TYPE_ORDER = { corner: 0, edge: 1, center: 2 }
 
+// Reading order for listing pieces: corners, edges, centers; within each, up before down,
+// front before back, right before left (URF, URB, ULB, ..., UR, UB, RF, ...).
+function compareIds(cubiesById) {
+  const key = (id) => {
+    const { home } = cubiesById[id]
+    const [x, y, z] = home
+    return [TYPE_ORDER[pieceType(cubiesById[id])], -y, -z, -x]
+  }
+  return (a, b) => {
+    const ka = key(a)
+    const kb = key(b)
+    const i = ka.findIndex((n, j) => n !== kb[j])
+    return i === -1 ? 0 : ka[i] - kb[i]
+  }
+}
+
 // Net effect of an algorithm applied to a solved cube. `affected` lists every cubelet whose
 // position or orientation changed, grouped by permutation cycle (corners first, then edges).
 export function netEffect(moves) {
   const cube = applyAlgorithm(createSolvedCube(), moves)
-  const byId = Object.fromEntries(cube.cubies.map((c) => [c.id, c]))
-  const typeOf = (id) => TYPE_ORDER[pieceType(byId[id])]
+  const compare = compareIds(Object.fromEntries(cube.cubies.map((c) => [c.id, c])))
 
-  const cycles = permutationCycles(cube).sort((a, b) => typeOf(a[0]) - typeOf(b[0]))
+  const cycles = permutationCycles(cube)
+    .map((cycle) => {
+      // Start each cycle at its first piece in reading order; the cyclic direction is unchanged.
+      const start = cycle.indexOf([...cycle].sort(compare)[0])
+      return [...cycle.slice(start), ...cycle.slice(0, start)]
+    })
+    .sort((a, b) => compare(a[0], b[0]))
   const inCycles = new Set(cycles.flat())
   const twistedInPlace = cube.cubies
     .filter((c) => !inCycles.has(c.id) && !isCubieHome(c))
     .map((c) => c.id)
-    .sort((a, b) => typeOf(a) - typeOf(b))
+    .sort(compare)
 
   return { cube, cycles, affected: [...cycles.flat(), ...twistedInPlace] }
 }

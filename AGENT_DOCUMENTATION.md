@@ -205,3 +205,37 @@ the Vite dev server can run that file. The fix:
 - In the repo settings, Pages → Build and deployment → Source must be **GitHub Actions**, not
   "Deploy from a branch". With the GitHub CLI:
   `gh api -X PUT repos/svantehenriksson/cube-solver/pages -f build_type=workflow`
+
+### Algorithm Labs (version 1: Sexy Move)
+
+An educational view that plays an algorithm on a solved cube and shows its net effect.
+Route: `#/algorithms/sexy-move`.
+
+**Navigation.** Added `react-router` with a `HashRouter`. URLs look like
+`/cube-solver/#/algorithms/sexy-move`, because GitHub Pages can't serve a real
+`/algorithms/...` path. `src/App.jsx` is now just a shell: a top bar whose button switches
+between "Algorithm Labs" and "Back to Solving", plus the routes:
+- `/`: solving page.
+- `/algorithms`: the Labs menu.
+- `/algorithms/:algorithmId`: one algorithm.
+
+**Solving page moved.** The old `src/App.jsx` and `App.css` became
+`src/solving/SolvingPage.jsx` and `.css`. The only changes are that its title moved into the
+top bar and `.app` fills the page area instead of the whole window. The notation (`FACES`,
+`parseMove`, `invertMove`) moved from `RubiksCube.js` into `src/cube/notation.js`, so both
+features turn the same way for every move.
+
+**Labs files (`src/labs/`).** They are kept independent of the solver on purpose, with some
+duplicated three.js code:
+
+| File | Role |
+| --- | --- |
+| `algorithms.js` | Registry: `{ id, name, description, moves }`. **Adding an algorithm = adding an entry here.** The route and menu button follow automatically. |
+| `cubeModel.js` | Pure logical model (no three.js). Each cubelet has a permanent id (`URF`, `UB`, ...), position and orientation, stored as integer vectors. `netEffect(moves)` applies the moves to a solved cube and returns the affected cubelets and permutation cycles. Nothing about specific algorithms is hardcoded. |
+| `cubeModel.test.js` | Run with `npm test` (Node's built-in test runner). Checks 4 corners + 3 edges affected, the cycles URF↔DRF, URB↔ULB, UR→UB→RF, order 6, and the legend order. |
+| `stickerTexture.js` | Pastel palette (evenly spaced hues), grey for unaffected pieces, and canvas drawing: solid for U/D, stripes for L/R, dots for F/B, and a label on a plain patch. |
+| `LabCube.js` | three.js renderer. Same cube size and camera as the solver. Each sticker has its own canvas texture, so colour, pattern and label move with it. Plays a script of start delay → move → pause → move …; orbiting is disabled while it plays. `replay()` rebuilds a solved cube. `setOptions()` repaints for labels, textures and highlight without touching cube state. |
+| `LabsLayout.jsx`, `AlgorithmLabPage.jsx`, `Labs.css` | Menu, page UI (moves with the current one highlighted, Replay, two checkboxes, ID legend with "All"). All classes start with `lab-` so they can't clash with the solving page's global classes. |
+
+Ids are ordered up/down, then right/left, then front/back (URF, UB, RF). Sticker ids add the
+original face in lowercase (`DRF-f`).

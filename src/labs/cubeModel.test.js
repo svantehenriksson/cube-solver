@@ -34,6 +34,10 @@ describe('Sexy Move (R U R\' U\')', () => {
   const effect = netEffect(moves)
   const byId = Object.fromEntries(effect.cube.cubies.map((c) => [c.id, c]))
 
+  it('lists the affected pieces cycle by cycle in reading order', () => {
+    assert.deepEqual(effect.affected, ['URF', 'DRF', 'URB', 'ULB', 'UR', 'UB', 'RF'])
+  })
+
   it('affects exactly four corners and three edges', () => {
     const types = effect.affected.map((id) => pieceType(byId[id]))
     assert.equal(types.filter((t) => t === 'corner').length, 4)
