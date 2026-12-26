@@ -191,3 +191,17 @@ cube in the app's default view (yellow top, green front, orange right). One 3×3
 defined once in `<defs>` and reused three times with `<use>`, each with its own fill color
 and a `transform="matrix(...)"` that skews it onto the top, left or right side. `index.html`
 already pointed to `/favicon.svg`, so it didn't need changing.
+
+### Deploying to GitHub Pages
+
+The site is at https://svantehenriksson.github.io/cube-solver/. It showed an empty page
+because Pages was serving the repo's source `index.html`, which loads `/src/main.jsx`. Only
+the Vite dev server can run that file. The fix:
+
+- `vite.config.js`: `base: './'` so the built files use relative paths and work under the
+  `/cube-solver/` subpath. The dev server is unaffected.
+- `.github/workflows/deploy.yml`: on every push to `main`, run `npm ci` and `npm run build`,
+  then deploy `dist/` with `actions/upload-pages-artifact` and `actions/deploy-pages`.
+- In the repo settings, Pages → Build and deployment → Source must be **GitHub Actions**, not
+  "Deploy from a branch". With the GitHub CLI:
+  `gh api -X PUT repos/svantehenriksson/cube-solver/pages -f build_type=workflow`
