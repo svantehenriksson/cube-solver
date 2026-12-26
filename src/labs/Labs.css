@@ -1,0 +1,190 @@
+/* Algorithm Labs. Every class is prefixed with `lab-` so it can't clash with the solving page. */
+
+.lab-layout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-menu {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-menu a {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.lab-menu a:hover {
+  background: #2a2c36;
+}
+
+.lab-menu a.active {
+  background: #e8e6f5;
+  border-color: #e8e6f5;
+  color: #1f2230;
+}
+
+.lab-content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.lab {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lab-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  align-self: stretch;
+}
+
+/* Algorithm name and moves, with the current move highlighted. */
+.lab-algorithm {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.lab-algorithm h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.lab-moves {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-moves li {
+  min-width: 44px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+
+.lab-moves li.pending {
+  color: #5d6170;
+}
+
+.lab-moves li.played {
+  color: var(--text-h);
+}
+
+.lab-moves li.current {
+  color: #1f2230;
+  background: #e8e6f5;
+  border-color: #e8e6f5;
+  transform: scale(1.12);
+}
+
+.lab-panel {
+  flex: none;
+  margin-bottom: 12px;
+  width: min(720px, calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(20, 21, 27, 0.78);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.lab-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lab-panel button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #2a2c36;
+  color: #f3f4f6;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lab-panel button:hover {
+  background: #363946;
+}
+
+.lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-legend button {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 2px solid transparent;
+}
+
+.lab-legend button[style] {
+  background: var(--swatch);
+  color: #1f2230;
+}
+
+.lab-legend button[style]:hover {
+  background: var(--swatch);
+  filter: brightness(1.05);
+}
+
+.lab-legend button.selected {
+  border-color: #f3f4f6;
+}
