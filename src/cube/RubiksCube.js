@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { FACES, QUARTER, invertMove, parseMove } from './notation.js'
 
 // White down, green front. The rest follows the standard (BOY) color scheme.
 export const FACE_COLORS = {
@@ -12,41 +13,16 @@ export const FACE_COLORS = {
   L: '#b71234',
 }
 
-// Outward axis of each face in the cube's own frame (x = right, y = up, z = front).
-const FACES = {
-  R: { axis: 'x', sign: 1 },
-  L: { axis: 'x', sign: -1 },
-  U: { axis: 'y', sign: 1 },
-  D: { axis: 'y', sign: -1 },
-  F: { axis: 'z', sign: 1 },
-  B: { axis: 'z', sign: -1 },
-}
-
 const AXES = ['x', 'y', 'z']
 const AXIS_VECTORS = {
   x: new THREE.Vector3(1, 0, 0),
   y: new THREE.Vector3(0, 1, 0),
   z: new THREE.Vector3(0, 0, 1),
 }
-const QUARTER = Math.PI / 2
 const DEFAULT_CAMERA_POSITION = new THREE.Vector3(5.6, 5.0, 7.8)
 const DRAG_THRESHOLD_PX = 8
 const MOVE_DURATION_MS = 220
 const SCRAMBLE_MOVE_DURATION_MS = 90
-
-export function parseMove(move) {
-  const face = FACES[move[0]]
-  if (!face) throw new Error(`Unknown move: ${move}`)
-  const suffix = move.slice(1)
-  // A clockwise turn (seen from outside the face) is a negative rotation about the outward normal.
-  const turns = suffix === "'" ? 1 : suffix === '2' ? -2 : -1
-  return { axis: face.axis, layer: face.sign, angle: turns * face.sign * QUARTER }
-}
-
-export function invertMove(move) {
-  if (move.endsWith('2')) return move
-  return move.endsWith("'") ? move[0] : `${move[0]}'`
-}
 
 function moveFromTurns(axis, layer, quarterTurns) {
   let n = ((quarterTurns % 4) + 4) % 4
