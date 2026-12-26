@@ -183,3 +183,11 @@ nothing.
    ```
    Then test in the browser: after pressing `R` from solved, the front's right column shows
    white (it came up from the bottom). After `U`, the orange side moves onto the front.
+
+### Browser tab icon
+
+Replaced the Vite logo in `public/favicon.svg` with a hand-written SVG of an isometric 3×3
+cube in the app's default view (yellow top, green front, orange right). One 3×3 face is
+defined once in `<defs>` and reused three times with `<use>`, each with its own fill color
+and a `transform="matrix(...)"` that skews it onto the top, left or right side. `index.html`
+already pointed to `/favicon.svg`, so it didn't need changing.
