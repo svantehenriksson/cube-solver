@@ -8,6 +8,14 @@ export const ALGORITHMS = [
     description: 'The commutator of R and U. Repeating it six times returns the cube to solved.',
     moves: ['R', 'U', "R'", "U'"],
   },
+  {
+    id: 'rightward-edge-insertion',
+    name: 'Rightward Edge Insertion',
+    description: 'Beginner-method insertion of the UF edge into the right-front slot of the middle layer.',
+    moves: ['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'],
+    // Optional: the cubelet the algorithm is about, drawn more prominently.
+    focus: 'UF',
+  },
 ]
 
 export const algorithmPath = (algorithm) => `/algorithms/${algorithm.id}`

@@ -25,7 +25,12 @@ function AlgorithmLab({ algorithm }) {
   const [highlight, setHighlight] = useState(null)
 
   useEffect(() => {
-    const cube = new LabCube(containerRef.current, { moves: algorithm.moves, colors, onChange: setPlayback })
+    const cube = new LabCube(containerRef.current, {
+      moves: algorithm.moves,
+      colors,
+      focus: algorithm.focus,
+      onChange: setPlayback,
+    })
     cubeRef.current = cube
     return () => {
       cube.dispose()
@@ -100,7 +105,7 @@ function AlgorithmLab({ algorithm }) {
               style={{ '--swatch': colors[id] }}
               onClick={() => setHighlight(highlight === id ? null : id)}
             >
-              {id}
+              {id === algorithm.focus ? `★ ${id}` : id}
             </button>
           ))}
         </div>

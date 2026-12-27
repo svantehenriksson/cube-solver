@@ -257,3 +257,20 @@ original face in lowercase (`DRF-f`).
 - **Back to initial.** Shown when N is a multiple of the algorithm's order and no move is
   playing. The order comes from the new `algorithmOrder(moves)` in `cubeModel.js` (6 for the
   Sexy Move, which is tested), so it's never hardcoded.
+
+### Algorithm Labs: Rightward Edge Insertion
+
+Route `#/algorithms/rightward-edge-insertion`, moves `U R U' R' U' F' U F`.
+
+- **Registry only.** Added one entry to `src/labs/algorithms.js`. The menu, route, colours,
+  cycles and order all come from the existing model, with no other algorithm-specific code.
+- **New optional field `focus`.** The id of the cubelet the algorithm is about (`'UF'` here).
+  `LabCube` gives that cubelet a light cream body, and the legend shows it as `★ UF`. While a
+  different cubelet is highlighted, the focus cubelet's body turns dark again. Sexy Move has no
+  `focus`, so it's unchanged.
+- **Model helper `stickerFacing(cubie, sticker)`** returns the face letter a sticker currently
+  faces (used by tests).
+- **Tests** (`npm test`, 13 in total) check the user's specification: 8 quarter turns, 3 corners
+  + 5 edges affected, 12 movable cubelets unchanged, the cycles URB→ULF→ULB and
+  UF→RF→UB→UR→UL, unchanged bottom layer and middle edges except RF, every sticker's final
+  facing, the UF edge's 9-step trajectory, and order 15. All passed without any model changes.

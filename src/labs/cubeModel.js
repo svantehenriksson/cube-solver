@@ -45,6 +45,12 @@ function faceNormal(face) {
   return normal
 }
 
+// Face letter (U, D, R, L, F, B) that a sticker of this cubelet currently faces.
+export function stickerFacing(cubie, sticker) {
+  const normal = [0, 1, 2].map((axis) => sticker.homeNormal.reduce((sum, n, i) => sum + n * cubie.orientation[i][axis], 0))
+  return Object.keys(FACES).find((face) => sameVector(faceNormal(face), normal))
+}
+
 export function createSolvedCube() {
   const cubies = []
   for (let x = -1; x <= 1; x++) {

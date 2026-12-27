@@ -53,14 +53,16 @@ function stickerGeometry() {
 /**
  * Applies an algorithm to a cube with pastel, labelled stickers, starting from solved.
  * `colors` maps affected cubelet ids to colours; every other cubelet is drawn grey.
+ * `focus` (optional) is the id of the cubelet the algorithm is about; it gets a light body.
  * `onChange({ index, running, applied })` reports the move being executed (-1 when idle),
  * whether an application is playing, and how many applications have completed.
  */
 export class LabCube {
-  constructor(container, { moves, colors, onChange }) {
+  constructor(container, { moves, colors, focus = null, onChange }) {
     this.container = container
     this.moves = moves
     this.colors = colors
+    this.focus = focus
     this.onChange = onChange
     this.options = { showLabels: true, showTextures: true, highlight: null }
     this.cubies = []
@@ -69,6 +71,7 @@ export class LabCube {
     this.#setupScene()
     this.bodyGeometry = new RoundedBoxGeometry(BODY_SIZE, BODY_SIZE, BODY_SIZE, 3, 0.08)
     this.bodyMaterial = new THREE.MeshStandardMaterial({ color: 0x1b1c22, roughness: 0.6 })
+    this.focusBodyMaterial = new THREE.MeshStandardMaterial({ color: 0xf1ece0, roughness: 0.5 })
     this.stickerGeometry = stickerGeometry()
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement)
@@ -125,6 +128,7 @@ export class LabCube {
     this.#disposeStickers()
     this.bodyGeometry.dispose()
     this.bodyMaterial.dispose()
+    this.focusBodyMaterial.dispose()
     this.stickerGeometry.dispose()
     this.renderer.dispose()
     this.renderer.domElement.remove()
@@ -161,12 +165,15 @@ export class LabCube {
     this.#disposeStickers()
     this.cubies = []
     this.stickers = []
+    this.focusBody = null
     const maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy()
 
     for (const { id, home, stickers } of createSolvedCube().cubies) {
       const cubie = new THREE.Group()
       cubie.position.set(...home)
-      cubie.add(new THREE.Mesh(this.bodyGeometry, this.bodyMaterial))
+      const body = new THREE.Mesh(this.bodyGeometry, this.bodyMaterial)
+      if (id === this.focus) this.focusBody = body
+      cubie.add(body)
 
       for (const { id: stickerId, face, homeNormal } of stickers) {
         const normal = new THREE.Vector3(...homeNormal)
@@ -196,6 +203,11 @@ export class LabCube {
 
   #paintStickers() {
     const { showLabels, showTextures, highlight } = this.options
+    // The focus cubelet's light body makes it stand out, except while another cubelet is highlighted.
+    if (this.focusBody) {
+      const prominent = !highlight || highlight === this.focus
+      this.focusBody.material = prominent ? this.focusBodyMaterial : this.bodyMaterial
+    }
     for (const sticker of this.stickers) {
       // A cubelet counts as affected exactly when it got a colour from the algorithm's net effect.
       const affected = sticker.cubieId in this.colors
