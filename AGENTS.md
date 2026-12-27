@@ -8,3 +8,4 @@ Try to keep the documentation minimal and to the point.
 
 Try to code clearly, modularly and easy-to-edit.
 
+Keep everything also mobile friendly.
