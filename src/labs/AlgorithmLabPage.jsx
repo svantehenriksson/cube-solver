@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { findAlgorithm } from './algorithms.js'
-import { netEffect } from './cubeModel.js'
+import { algorithmOrder, netEffect } from './cubeModel.js'
 import { LabCube } from './LabCube.js'
 import { pastelColors } from './stickerTexture.js'
 
@@ -17,14 +17,15 @@ function AlgorithmLab({ algorithm }) {
   const cubeRef = useRef(null)
   const { affected } = useMemo(() => netEffect(algorithm.moves), [algorithm])
   const colors = useMemo(() => pastelColors(affected), [affected])
+  const order = useMemo(() => algorithmOrder(algorithm.moves), [algorithm])
 
-  const [step, setStep] = useState({ index: -1, done: false })
+  const [playback, setPlayback] = useState({ index: -1, running: false, applied: 0 })
   const [showLabels, setShowLabels] = useState(true)
   const [showTextures, setShowTextures] = useState(true)
   const [highlight, setHighlight] = useState(null)
 
   useEffect(() => {
-    const cube = new LabCube(containerRef.current, { moves: algorithm.moves, colors, onStep: setStep })
+    const cube = new LabCube(containerRef.current, { moves: algorithm.moves, colors, onChange: setPlayback })
     cubeRef.current = cube
     return () => {
       cube.dispose()
@@ -37,9 +38,11 @@ function AlgorithmLab({ algorithm }) {
   }, [showLabels, showTextures, highlight])
 
   const moveState = (index) => {
-    if (step.done || index < step.index) return 'played'
-    return index === step.index ? 'current' : 'pending'
+    if (index === playback.index) return 'current'
+    return playback.index >= 0 && index > playback.index ? 'pending' : 'played'
   }
+  // Between applications (index -1) the cube is exactly `applied` repetitions from the start.
+  const backToInitial = playback.applied > 0 && playback.applied % order === 0 && playback.index === -1
 
   return (
     <div className="lab">
@@ -58,9 +61,23 @@ function AlgorithmLab({ algorithm }) {
 
       <footer className="lab-panel">
         <div className="lab-controls">
-          <button type="button" onClick={() => cubeRef.current?.replay()}>
-            Replay
+          <button type="button" onClick={() => cubeRef.current?.apply()}>
+            Apply ▶
           </button>
+          <button
+            type="button"
+            className="lab-reset"
+            title="Reset to the initial state"
+            aria-label="Reset to the initial state"
+            onClick={() => cubeRef.current?.reset()}
+          >
+            ↺
+          </button>
+          <span className="lab-count">Applied {playback.applied}×</span>
+          {backToInitial && <span className="lab-back">Back to initial</span>}
+        </div>
+
+        <div className="lab-controls">
           <label>
             <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} />
             Show labels
