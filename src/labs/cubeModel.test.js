@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { findAlgorithm } from './algorithms.js'
-import { applyAlgorithm, createSolvedCube, isSolved, netEffect, permutationCycles, pieceType } from './cubeModel.js'
+import {
+  algorithmOrder,
+  applyAlgorithm,
+  createSolvedCube,
+  isSolved,
+  netEffect,
+  permutationCycles,
+  pieceType,
+} from './cubeModel.js'
 
 // Rotate a cycle so it starts at `first`, making comparisons independent of where the cycle begins.
 function cycleFrom(cycles, first) {
@@ -59,5 +67,6 @@ describe('Sexy Move (R U R\' U\')', () => {
       cube = applyAlgorithm(cube, moves)
       assert.equal(isSolved(cube), repetition === 6, `after ${repetition} repetitions`)
     }
+    assert.equal(algorithmOrder(moves), 6)
   })
 })

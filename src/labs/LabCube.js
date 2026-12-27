@@ -10,7 +10,6 @@ const DEFAULT_CAMERA_POSITION = new THREE.Vector3(5.6, 5.0, 7.8)
 const BODY_SIZE = 0.98
 const STICKER_SIZE = 0.84
 
-const START_DELAY_MS = 800
 const TURN_MS = 750
 const PAUSE_MS = 700
 
@@ -52,16 +51,17 @@ function stickerGeometry() {
 }
 
 /**
- * Plays an algorithm once on a solved cube with pastel, labelled stickers.
+ * Applies an algorithm to a cube with pastel, labelled stickers, starting from solved.
  * `colors` maps affected cubelet ids to colours; every other cubelet is drawn grey.
- * `onStep({ index, done })` reports the move being executed (-1 before the first move).
+ * `onChange({ index, running, applied })` reports the move being executed (-1 when idle),
+ * whether an application is playing, and how many applications have completed.
  */
 export class LabCube {
-  constructor(container, { moves, colors, onStep }) {
+  constructor(container, { moves, colors, onChange }) {
     this.container = container
     this.moves = moves
     this.colors = colors
-    this.onStep = onStep
+    this.onChange = onChange
     this.options = { showLabels: true, showTextures: true, highlight: null }
     this.cubies = []
     this.stickers = []
@@ -84,24 +84,33 @@ export class LabCube {
     this.resizeObserver.observe(container)
     this.onResize()
 
-    this.replay()
+    this.reset()
     this.renderer.setAnimationLoop((now) => this.#tick(now))
   }
 
   // ---- Public API -------------------------------------------------------
 
-  replay() {
+  // Queues one more application of the algorithm; pressing again while playing queues another.
+  apply() {
+    if (this.script.length) this.script.push({ wait: PAUSE_MS })
+    this.moves.forEach((move, index) => {
+      if (index) this.script.push({ wait: PAUSE_MS })
+      this.script.push({ move, index })
+    })
+    this.script.push({ applied: true })
+    this.#emitChange()
+  }
+
+  reset() {
     this.#buildCubies()
     this.turn = null
-    this.script = [
-      { wait: START_DELAY_MS },
-      ...this.moves.flatMap((move, index) => [...(index ? [{ wait: PAUSE_MS }] : []), { move, index }]),
-    ]
-    this.scriptIndex = 0
+    this.pivot.rotation.set(0, 0, 0)
+    this.script = []
     this.stepStart = null
-    // The camera stays put while the algorithm plays.
-    this.controls.enabled = false
-    this.onStep?.({ index: -1, done: false })
+    this.currentIndex = -1
+    this.applied = 0
+    this.controls.enabled = true
+    this.#emitChange()
   }
 
   setOptions(options) {
@@ -188,11 +197,15 @@ export class LabCube {
   #paintStickers() {
     const { showLabels, showTextures, highlight } = this.options
     for (const sticker of this.stickers) {
+      // A cubelet counts as affected exactly when it got a colour from the algorithm's net effect.
+      const affected = sticker.cubieId in this.colors
       const visible = highlight ? sticker.cubieId === highlight : true
       drawSticker(sticker.canvas.getContext('2d'), {
-        color: (visible && this.colors[sticker.cubieId]) || UNAFFECTED_COLOR,
+        color: (visible && affected && this.colors[sticker.cubieId]) || UNAFFECTED_COLOR,
         pattern: showTextures ? PATTERN_BY_FACE[sticker.face] : 'solid',
-        label: showLabels ? sticker.stickerId : null,
+        // NO-SHOW LABELS: cubelets the algorithm doesn't move (net) never get a label, whatever
+        // "Show labels" says. Their stickers are drawn without text, so there's nothing to toggle on.
+        label: showLabels && affected ? sticker.stickerId : null,
       })
       sticker.texture.needsUpdate = true
     }
@@ -238,15 +251,30 @@ export class LabCube {
     this.turn = null
   }
 
+  #emitChange() {
+    this.onChange?.({ index: this.currentIndex, running: this.script.length > 0, applied: this.applied })
+  }
+
+  // The script is a queue of steps: { move, index }, { wait } or { applied } (end of one application).
   #advanceScript(now) {
-    const step = this.script[this.scriptIndex]
+    const step = this.script[0]
     if (!step) return
+    // The camera stays put while the algorithm plays.
+    this.controls.enabled = false
+
+    if (step.applied) {
+      this.applied++
+      this.currentIndex = -1
+      this.#finishStep()
+      return
+    }
 
     if (this.stepStart === null) {
       this.stepStart = now
       if (step.move) {
         this.#beginTurn(step.move)
-        this.onStep?.({ index: step.index, done: false })
+        this.currentIndex = step.index
+        this.#emitChange()
       }
     }
 
@@ -255,12 +283,14 @@ export class LabCube {
     if (t < 1) return
 
     if (step.move) this.#endTurn()
-    this.scriptIndex++
+    this.#finishStep()
+  }
+
+  #finishStep() {
+    this.script.shift()
     this.stepStart = null
-    if (this.scriptIndex === this.script.length) {
-      this.controls.enabled = true
-      this.onStep?.({ index: this.moves.length - 1, done: true })
-    }
+    if (!this.script.length) this.controls.enabled = true
+    this.#emitChange()
   }
 
   #tick(now) {

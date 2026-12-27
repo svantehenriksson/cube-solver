@@ -94,6 +94,18 @@ export function isSolved(cube) {
   return cube.cubies.every(isCubieHome)
 }
 
+// How many repetitions of an algorithm bring a solved cube back to solved. Every move
+// sequence has a finite order (at most 1260 on a 3×3), so the loop always ends.
+export function algorithmOrder(moves) {
+  let cube = applyAlgorithm(createSolvedCube(), moves)
+  let order = 1
+  while (!isSolved(cube)) {
+    cube = applyAlgorithm(cube, moves)
+    order++
+  }
+  return order
+}
+
 // Where each displaced cubelet went, as cycles of ids: ['UR', 'UB', 'RF'] means
 // UR moved to UB's place, UB to RF's place and RF back to UR's place.
 export function permutationCycles(cube) {
