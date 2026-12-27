@@ -239,3 +239,21 @@ duplicated three.js code:
 
 Ids are ordered up/down, then right/left, then front/back (URF, UB, RF). Sticker ids add the
 original face in lowercase (`DRF-f`).
+
+---
+
+## 27/12/2026
+
+### Algorithm Labs: Apply instead of autoplay
+
+- **No labels on grey pieces.** Cubelets the algorithm doesn't move (net) are drawn without
+  text, whatever "Show labels" says. This is done in `LabCube.#paintStickers`, marked with a
+  `NO-SHOW LABELS` comment. There's no UI to turn those labels on.
+- **No autoplay.** The page opens on a solved cube. **Apply ▶** queues one more application
+  of the algorithm from the current state, so pressing it repeatedly queues several in a row.
+  **↺** (`LabCube.reset()`) clears the queue and goes back to solved. `replay()` is gone.
+- **Counter.** "Applied N×" counts finished applications. LabCube now reports
+  `onChange({ index, running, applied })`.
+- **Back to initial.** Shown when N is a multiple of the algorithm's order and no move is
+  playing. The order comes from the new `algorithmOrder(moves)` in `cubeModel.js` (6 for the
+  Sexy Move, which is tested), so it's never hardcoded.
