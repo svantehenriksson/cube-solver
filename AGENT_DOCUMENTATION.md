@@ -274,3 +274,9 @@ Route `#/algorithms/rightward-edge-insertion`, moves `U R U' R' U' F' U F`.
   + 5 edges affected, 12 movable cubelets unchanged, the cycles URB→ULF→ULB and
   UF→RF→UB→UR→UL, unchanged bottom layer and middle edges except RF, every sticker's final
   facing, the UF edge's 9-step trajectory, and order 15. All passed without any model changes.
+
+### Sexy Move renamed to Easy Move
+
+The user renamed the algorithm in the registry (`id: 'easy-move'`, `focus: 'URF'`). The route
+is now `#/algorithms/easy-move`; the old `#/algorithms/sexy-move` link falls back to the
+Labs menu. Only the test lookup needed updating. Earlier entries above still use the old name.

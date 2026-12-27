@@ -40,8 +40,8 @@ describe('cube model', () => {
   })
 })
 
-describe('Sexy Move (R U R\' U\')', () => {
-  const { moves } = findAlgorithm('sexy-move')
+describe('Easy Move (R U R\' U\')', () => {
+  const { moves } = findAlgorithm('easy-move')
   const effect = netEffect(moves)
   const byId = Object.fromEntries(effect.cube.cubies.map((c) => [c.id, c]))
 

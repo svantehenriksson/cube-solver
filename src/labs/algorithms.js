@@ -3,10 +3,12 @@
 
 export const ALGORITHMS = [
   {
-    id: 'sexy-move',
-    name: 'Sexy Move',
+    id: 'easy-move',
+    name: 'Easy Move',
     description: 'The commutator of R and U. Repeating it six times returns the cube to solved.',
     moves: ['R', 'U', "R'", "U'"],
+    //Optional: the cubelet the algorithm is about, drawn more prominently.
+    focus: 'URF',
   },
   {
     id: 'rightward-edge-insertion',
