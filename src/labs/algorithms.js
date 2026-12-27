@@ -18,6 +18,20 @@ export const ALGORITHMS = [
     // Optional: the cubelet the algorithm is about, drawn more prominently.
     focus: 'UF',
   },
+  {
+    id: 'leftward-edge-insertion',
+    name: 'Leftward Edge Insertion',
+    description: 'Beginner-method insertion of the UF edge into the left-front slot of the middle layer.',
+    moves: ["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"],
+    focus: 'UF',
+  },
+  {
+    id: 'sune',
+    name: 'Sune',
+    description: 'Orients three last-layer corners while preserving the first two layers and upper edge orientations.',
+    moves: ['R', 'U', "R'", 'U', 'R', 'U2', "R'"],
+    focus: 'URF',
+  },
 ]
 
 export const algorithmPath = (algorithm) => `/algorithms/${algorithm.id}`
