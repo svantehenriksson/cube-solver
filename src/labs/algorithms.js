@@ -5,9 +5,9 @@ export const ALGORITHMS = [
   {
     id: 'easy-move',
     name: 'Easy Move',
-    description: 'The commutator of R and U. Repeating it six times returns the cube to solved.',
+    description: 'For inserting white corners after the white cross in beginner-friendly method.',
     moves: ['R', 'U', "R'", "U'"],
-    //Optional: the cubelet the algorithm is about, drawn more prominently.
+    // Optional: the cubelet the algorithm is about, drawn more prominently.
     focus: 'URF',
   },
   {
