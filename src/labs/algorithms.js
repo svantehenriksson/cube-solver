@@ -26,12 +26,26 @@ export const ALGORITHMS = [
     focus: 'UF',
   },
   {
+    id:'yellow-cross',
+    name: 'Yellow Cross',
+    description: 'For creating the yellow cross after two full layers are solved, in beginner-friendly method.',
+    moves: ['F', 'R', "U", "R'", "U'", "F'"],
+    //focus: 'URF',
+  },
+  {
     id: 'sune',
     name: 'Sune',
     description: 'Orients three last-layer corners while preserving the first two layers and upper edge orientations.',
     moves: ['R', 'U', "R'", 'U', 'R', 'U2', "R'"],
     focus: 'URF',
   },
+  {
+    id: 'final-edges',
+    name: 'Final Edge Solver',
+    description: 'For inserting the last edges after yellow top layer and corners are solved, in beginner-friendly method.',
+    moves: ["F2", "U", "R'", "L", "F2", "L'", "R", "U", "F2"],
+    //focus: 'UF',
+  }
 ]
 
 export const algorithmPath = (algorithm) => `/algorithms/${algorithm.id}`
