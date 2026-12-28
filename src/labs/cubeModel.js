@@ -92,8 +92,19 @@ export function applyAlgorithm(cube, moves) {
   return moves.reduce(applyMove, cube)
 }
 
+// Old isCubieHome function: return sameVector(cubie.position, cubie.home) && cubie.orientation.every((v, i) => sameVector(v, IDENTITY[i]))
+// 28.12.26: Attempting to write by hand a special case: center cubelets are also home even when they are rotated (only one color side).
+
 export function isCubieHome(cubie) {
-  return sameVector(cubie.position, cubie.home) && cubie.orientation.every((v, i) => sameVector(v, IDENTITY[i]))
+  if (pieceType(cubie) === 'center') {
+    // enough to check position, orientation is irrelevant
+    // (except for special cubes that have pictures etc.)
+    return sameVector(cubie.position, cubie.home)
+  }
+  else {
+    return sameVector(cubie.position, cubie.home) && cubie.orientation.every((v, i) => sameVector(v, IDENTITY[i]))
+  }
+
 }
 
 export function isSolved(cube) {
