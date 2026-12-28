@@ -37,7 +37,14 @@ export const ALGORITHMS = [
     name: 'Sune',
     description: 'Orients three last-layer corners while preserving the first two layers and upper edge orientations.',
     moves: ['R', 'U', "R'", 'U', 'R', 'U2', "R'"],
-    focus: 'URF',
+    //focus: 'URF',
+  },
+  {
+    id: 'corner-solver',
+    name: 'Last Layer Corner Solver',
+    description: 'Solves the last layer corners after top layer is all yellow, in beginner-friendly method.',
+    moves: ["L'", "U", "R", "U'", "L", "U", "R'"],
+    //focus: 'URF',
   },
   {
     id: 'final-edges',
